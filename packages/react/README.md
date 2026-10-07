@@ -5,7 +5,7 @@ React SDK for adding Guardhouse/OIDC authentication to React 18+ browser apps.
 ## Installation
 
 ```bash
-npm install @guardhouse/react@2.0.0-beta.1
+npm install @guardhouse/react@2.0.0-beta.3
 ```
 
 ## Example Project
@@ -218,6 +218,11 @@ export function AuthGate() {
 ## Integration Checklist
 
 - Register exact `redirectUri` and `logoutRedirectUri` in your IdP client settings.
+  Absolute logout URLs are preserved, including trailing slashes, host spelling,
+  explicit ports and query encoding. `https://app.example.com` and
+  `https://app.example.com/` are distinct allowlist entries. Relative logout
+  `returnTo` paths are resolved against the current origin; external origins
+  and credentials in URLs remain rejected.
 - Copy the exact discovery `issuer` into `authority`, including any trailing slash.
 - For separate OAuth clients on the same origin (for example, `/portal/` and
   `/console/`), configure distinct `clientId` values and each client's registered

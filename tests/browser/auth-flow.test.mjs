@@ -221,6 +221,51 @@ for (const strict of [false, true]) {
   });
 }
 
+for (const logoutRedirectUri of [origin, `${origin}/`]) {
+  test(`logout preserves exact root callback ${logoutRedirectUri}`, async (t) => {
+    const { page, stats } = await fixture(t, {
+      config: {
+        logoutRedirectUri,
+        allowedPostLogoutRedirectUris: [logoutRedirectUri],
+      },
+    });
+    await page.goto(`${origin}/app/`);
+    await state(page, "anonymous");
+    const logoutRequest = page.waitForRequest((request) =>
+      request.url().startsWith(`${issuer}connect/logout?`),
+    );
+    await page.getByRole("button", { name: "Logout", exact: true }).click();
+    const request = await logoutRequest;
+    assert.equal(
+      new URL(request.url()).searchParams.get("post_logout_redirect_uri"),
+      logoutRedirectUri,
+    );
+    await state(page, "anonymous");
+    assert.equal(stats.logout, 1);
+  });
+}
+
+test("logout does not treat slash variants as the same allowlisted URL", async (t) => {
+  const { page, stats } = await fixture(t, {
+    config: {
+      logoutRedirectUri: `${origin}/`,
+      allowedPostLogoutRedirectUris: [origin],
+    },
+  });
+  await page.goto(`${origin}/app/`);
+  await state(page, "anonymous");
+  await page.getByRole("button", { name: "Logout", exact: true }).click();
+  await page.waitForFunction(() =>
+    document
+      .querySelector('[data-testid="result"]')
+      ?.textContent?.includes(
+        "post_logout_redirect_uri is not in allowedPostLogoutRedirectUris",
+      ),
+  );
+  assert.equal(stats.logout, 0);
+  assert.equal(page.url(), `${origin}/app/`);
+});
+
 test("Admin and App sessions stay separate during same-tab navigation and logout", async (t) => {
   const { page, stats } = await fixture(t);
   await signIn(page, "admin");

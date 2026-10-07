@@ -162,6 +162,37 @@ these baseline versions. Packages whose code and dependencies have not changed
 do not need a new version. If Core changes, update dependent packages to pin its
 new version and update the lockfile before running the release check again.
 
+## Current Release: Core and React `2.0.0-beta.3`
+
+This publication includes only `@guardhouse/core` and `@guardhouse/react`.
+React pins Core to `2.0.0-beta.3`.
+
+Beta.3 fixes React logout URL preservation. Core runtime behavior is unchanged
+from beta.2. Absolute logout URLs retain their exact spelling, including a
+root trailing slash (or its absence). Relative return paths still resolve
+against the current origin, and same-origin and exact allowlist checks remain
+in place.
+
+- Core preserves exact issuer identifiers, restores signed identity after
+  refresh, binds refresh scopes to previous grants, and distinguishes temporary
+  identity-server failures from invalid sessions.
+- React stabilizes session restoration, short-lived token refresh, callback
+  handling, protected-route retries, and logout isolation between clients.
+
+The Node and React Native workspaces pin the new Core version for local release
+checks. Their versions remain `1.0.2-beta.1`; do not publish those workspaces in
+this release. Assign new versions before publishing their pending changes.
+
+Verify both candidate versions are unpublished, then inspect the publication
+payloads without uploading them:
+
+```bash
+npm view @guardhouse/core versions --json
+npm view @guardhouse/react versions --json
+npm publish -w @guardhouse/core --tag beta --access public --dry-run
+npm publish -w @guardhouse/react --tag beta --access public --dry-run
+```
+
 ## Beta Publish
 
 Publish every prerelease with the `beta` tag so npm's `latest` tag remains on the current stable release. Publish in dependency order (`core` first):
@@ -169,8 +200,6 @@ Publish every prerelease with the `beta` tag so npm's `latest` tag remains on th
 ```bash
 npm publish -w @guardhouse/core --tag beta --access public
 npm publish -w @guardhouse/react --tag beta --access public
-npm publish -w @guardhouse/node --tag beta --access public
-npm publish -w @guardhouse/react-native --tag beta --access public
 ```
 
 ## Full Publish Order (All SDKs)

@@ -7,7 +7,7 @@ It is built for Node.js, browsers, and React Native, with security-first default
 ## Install
 
 ```bash
-npm install @guardhouse/core@2.0.0-beta.1
+npm install @guardhouse/core@2.0.0-beta.3
 ```
 
 ## What You Get

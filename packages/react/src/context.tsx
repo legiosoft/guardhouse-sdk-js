@@ -1469,10 +1469,11 @@ export function GuardhouseProvider({
         config.logoutRedirectUri ||
         config.redirectUri ||
         window.location.origin;
-      const returnTo = new URL(
-        normalizeReturnTo(requestedReturnTo),
-        window.location.origin,
-      ).toString();
+      // Validate same-origin safety without rewriting an exact registered URI.
+      const relativeReturnTo = normalizeReturnTo(requestedReturnTo);
+      const returnTo = /^https?:\/\//i.test(requestedReturnTo.trim())
+        ? requestedReturnTo.trim()
+        : new URL(relativeReturnTo, window.location.origin).toString();
 
       logger.info("Starting logout flow", {
         returnTo,

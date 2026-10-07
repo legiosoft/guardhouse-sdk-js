@@ -1,6 +1,6 @@
 {
   "name": "@guardhouse/react",
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0-beta.3",
   "description": "Frontend SDK for React 18+ with hooks and protected routes",
   "keywords": [
     "guardhouse",
@@ -45,7 +45,7 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,md,json}\""
   },
   "dependencies": {
-    "@guardhouse/core": "2.0.0-beta.1"
+    "@guardhouse/core": "2.0.0-beta.3"
   },
   "peerDependencies": {
     "react": ">=18.0.0"
@@ -68,6 +68,7 @@
     ]
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "tag": "beta"
   }
 }

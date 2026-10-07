@@ -235,6 +235,78 @@ describe("GuardhouseProvider operation safety", () => {
     await TestRenderer.act(async () => renderer.unmount());
   });
 
+  it.each([
+    ["https://app.test", "configured"],
+    ["https://app.test/", "configured"],
+    ["https://app.test", "login fallback"],
+    ["https://app.test/", "login fallback"],
+    ["https://app.test", "runtime"],
+    ["https://app.test/", "runtime"],
+    ["https://APP.test:443/callback?next=%2f", "configured"],
+    ["https://app.test/callback", "configured"],
+    ["https://app.test/callback/", "configured"],
+  ])("preserves exact logout URL %s from %s", async (returnTo, source) => {
+    const config = {
+      ...baseConfig,
+      redirectUri:
+        source === "login fallback" ? returnTo : baseConfig.redirectUri,
+      ...(source === "configured" ? { logoutRedirectUri: returnTo } : {}),
+      allowedPostLogoutRedirectUris: [returnTo],
+    };
+    let renderer;
+    await TestRenderer.act(async () => {
+      renderer = TestRenderer.create(provider(config));
+    });
+    await flushEffects();
+
+    await TestRenderer.act(async () => {
+      await latestAuth.logout(source === "runtime" ? { returnTo } : undefined);
+    });
+    expect(mockClients[0].buildLogoutUrl).toHaveBeenCalledWith(
+      expect.objectContaining({ postLogoutRedirectUri: returnTo }),
+    );
+    await TestRenderer.act(async () => renderer.unmount());
+  });
+
+  it("resolves a relative logout return path against the current origin", async () => {
+    let renderer;
+    await TestRenderer.act(async () => {
+      renderer = TestRenderer.create(provider(baseConfig));
+    });
+    await flushEffects();
+
+    await TestRenderer.act(async () => {
+      await latestAuth.logout({ returnTo: "/signed-out?next=%2f" });
+    });
+    expect(mockClients[0].buildLogoutUrl).toHaveBeenCalledWith(
+      expect.objectContaining({
+        postLogoutRedirectUri: "https://app.test/signed-out?next=%2f",
+      }),
+    );
+    await TestRenderer.act(async () => renderer.unmount());
+  });
+
+  it.each([
+    "https://evil.test",
+    "https://user@app.test/",
+    "//evil.test/",
+    "/\\evil.test/",
+    "/safe\u0000unsafe",
+  ])("rejects unsafe logout return target %s", async (returnTo) => {
+    let renderer;
+    await TestRenderer.act(async () => {
+      renderer = TestRenderer.create(provider(baseConfig));
+    });
+    await flushEffects();
+
+    await TestRenderer.act(async () => {
+      await expect(latestAuth.logout({ returnTo })).rejects.toThrow(/returnTo/);
+    });
+    expect(mockClients[0].buildLogoutUrl).not.toHaveBeenCalled();
+    expect(global.window.location.href).toBe("https://app.test/");
+    await TestRenderer.act(async () => renderer.unmount());
+  });
+
   it("does not finish logout for a client replaced while state is generated", async () => {
     let resolveLogoutState;
     mockGenerateState.mockImplementationOnce(

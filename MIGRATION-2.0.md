@@ -1,31 +1,45 @@
 # Migrating to Guardhouse JavaScript SDK v2 Beta
 
 This guide covers the security-breaking changes in `@guardhouse/core` and
-`@guardhouse/react` `2.0.0-beta.1`. The release deliberately removes APIs that
+`@guardhouse/react` `2.0.0-beta.3`. The release deliberately removes APIs that
 allowed an authorization response or decoded token to be trusted without the
 request and cryptographic context that produced it.
 
 ## Release Set
 
-Use the beta packages as one tested release set:
+The current Core and React release candidates are:
 
-| Package                    | Version                                           |
-| -------------------------- | ------------------------------------------------- |
-| `@guardhouse/core`         | `2.0.0-beta.1`                                    |
-| `@guardhouse/react`        | `2.0.0-beta.1`                                    |
-| `@guardhouse/node`         | `1.0.2-beta.1` with Core pinned to `2.0.0-beta.1` |
-| `@guardhouse/react-native` | `1.0.2-beta.1` with Core pinned to `2.0.0-beta.1` |
+| Package            | Version        |
+| ------------------ | -------------- |
+| `@guardhouse/core`  | `2.0.0-beta.3` |
+| `@guardhouse/react` | `2.0.0-beta.3` |
+
+The Node and React Native workspaces also pin Core to `2.0.0-beta.3` for local
+builds and release checks. Their package versions remain `1.0.2-beta.1`; they
+are outside this publication and require new versions before a future publish.
 
 Install prereleases explicitly:
 
 ```bash
-npm install @guardhouse/core@2.0.0-beta.1
-npm install @guardhouse/react@2.0.0-beta.1
+npm install @guardhouse/core@2.0.0-beta.3
+npm install @guardhouse/react@2.0.0-beta.3
 ```
 
 Do not mix React v2 with Core v1. Existing browser sessions and pending login
 records are not compatible with the new schemas; the SDK discards them and the
 user must authenticate again.
+
+## Exact Logout Redirect URIs
+
+React beta.3 preserves an absolute `logoutRedirectUri` or `logout({ returnTo })`
+URL instead of reserializing it through `URL.toString()`. The fallback to
+`redirectUri` also preserves its configured spelling. A root URL without a slash
+therefore stays without a slash in `post_logout_redirect_uri`.
+
+Register and allowlist the exact string your app uses. Slash variants are not
+interchangeable and the SDK does not automatically allow both. Relative logout
+return paths still resolve against the current origin. Same-origin and exact
+Core allowlist validation remain in place.
 
 ## Exact Issuer Identifiers
 
@@ -523,7 +537,8 @@ route can retry.
 ## Node and React Native Consumers
 
 The Node and React Native package versions remain `1.0.2-beta.1`, but they pin
-Core `2.0.0-beta.1` and are part of the same beta release train.
+Core `2.0.0-beta.3` in the local workspace. Publish them separately with new
+package versions when releasing their code or dependency changes.
 
 - Node integrations and direct Core consumers must use the explicit client
   credentials, refresh, and introspection operations instead of `postForm<T>`.
@@ -576,5 +591,4 @@ required before packages that consume its generated declarations.
   session cases before deploying the beta.
 
 Package preparation and beta publishing order are documented in
-[`DEPLOYMENT.md`](./DEPLOYMENT.md). Publish in the order Core, React, Node, then
-React Native.
+[`DEPLOYMENT.md`](./DEPLOYMENT.md). For this release, publish Core, then React.
