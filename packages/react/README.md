@@ -5,7 +5,7 @@ React SDK for adding Guardhouse/OIDC authentication to React 18+ browser apps.
 ## Installation
 
 ```bash
-npm install @guardhouse/react@2.0.0-beta.3
+npm install @guardhouse/react@2.0.0-beta.4
 ```
 
 ## Example Project

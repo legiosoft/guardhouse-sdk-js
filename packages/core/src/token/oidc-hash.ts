@@ -1,3 +1,5 @@
+import { shake256 } from "@noble/hashes/sha3.js";
+
 import { createGuardhouseLogger } from "../debug";
 import { timingSafeEqual, toUtf8Bytes } from "../security";
 import { getCryptoAdapter } from "../crypto";
@@ -83,6 +85,12 @@ async function computeOidcHashClaim(
   value: string,
   algorithm: string,
 ): Promise<Uint8Array> {
+  // OpenID Connect Token Hash Algorithms: ML-DSA uses SHAKE256 with a
+  // 64-byte output, then its left-most half. Use a library because SHAKE256
+  // is not available in all Web Crypto implementations that support ML-DSA.
+  if (algorithm === "ML-DSA-65") {
+    return shake256(toUtf8Bytes(value), { dkLen: 64 }).slice(0, 32);
+  }
   const hashBitLength = resolveHashBitLength(algorithm);
 
   if (!hashBitLength) {

@@ -17,6 +17,7 @@ import {
   MAX_CLOCK_SKEW_TOLERANCE_SECONDS,
 } from "./constants";
 import { decodeJWT } from "./decode";
+import { verifyMlDsaSignature } from "./ml-dsa-verifier";
 import type { IdTokenReplayCache } from "./replay-cache";
 import type { JWTHeader, JWTPayload } from "./types";
 
@@ -33,7 +34,8 @@ export type IdTokenSigningAlgorithm =
   | "ES256"
   | "ES384"
   | "ES512"
-  | "EdDSA";
+  | "EdDSA"
+  | "ML-DSA-65";
 
 const SUPPORTED_SIGNING_ALGORITHMS = new Set<IdTokenSigningAlgorithm>([
   "RS256",
@@ -43,6 +45,7 @@ const SUPPORTED_SIGNING_ALGORITHMS = new Set<IdTokenSigningAlgorithm>([
   "ES384",
   "ES512",
   "EdDSA",
+  "ML-DSA-65",
 ]);
 
 interface AuthenticationRequirements {
@@ -1021,6 +1024,12 @@ export class OidcIdTokenVerifier {
       payload: JWTPayload;
       header: JWTHeader;
     }> => {
+      if (algorithm === "ML-DSA-65") {
+        await verifyMlDsaSignature(idToken, decodedJWT.header, remoteJwks);
+        // The shared purpose-specific claim validator runs after this returns,
+        // for both native and software verification, including restoration.
+        return { payload: decodedJWT.payload, header: decodedJWT.header };
+      }
       if (historical) {
         const verified = await compactVerify(idToken, remoteJwks, {
           algorithms: [...this.allowedAlgorithms],
@@ -1030,7 +1039,6 @@ export class OidcIdTokenVerifier {
           header: verified.protectedHeader as JWTHeader,
         };
       }
-
       const verified = await this.verifyWithJose(idToken, remoteJwks);
       return {
         payload: verified.payload as JWTPayload,
@@ -1198,9 +1206,13 @@ export class OidcIdTokenVerifier {
         "OIDC_DISCOVERY_FAILED",
       );
     }
-    if (!advertisedAlgorithms.includes("RS256")) {
+    if (
+      !advertisedAlgorithms.some((algorithm) =>
+        this.allowedAlgorithmSet.has(algorithm),
+      )
+    ) {
       throw new GuardhouseError(
-        "OIDC discovery ID token signing algorithms must include RS256",
+        "OIDC discovery must advertise an allowed ID token signing algorithm",
         "OIDC_DISCOVERY_FAILED",
       );
     }

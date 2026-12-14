@@ -5,5 +5,5 @@ export default defineConfig({
   format: ["cjs", "esm"],
   dts: true,
   clean: true,
-  noExternal: ["jose"],
+  noExternal: ["jose", /^@noble\//],
 });

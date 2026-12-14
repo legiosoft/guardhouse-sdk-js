@@ -162,22 +162,15 @@ these baseline versions. Packages whose code and dependencies have not changed
 do not need a new version. If Core changes, update dependent packages to pin its
 new version and update the lockfile before running the release check again.
 
-## Current Release: Core and React `2.0.0-beta.3`
+## Current Release: Core and React `2.0.0-beta.4`
 
 This publication includes only `@guardhouse/core` and `@guardhouse/react`.
-React pins Core to `2.0.0-beta.3`.
+React pins Core to `2.0.0-beta.4`.
 
-Beta.3 fixes React logout URL preservation. Core runtime behavior is unchanged
-from beta.2. Absolute logout URLs retain their exact spelling, including a
-root trailing slash (or its absence). Relative return paths still resolve
-against the current origin, and same-origin and exact allowlist checks remain
-in place.
-
-- Core preserves exact issuer identifiers, restores signed identity after
-  refresh, binds refresh scopes to previous grants, and distinguishes temporary
-  identity-server failures from invalid sessions.
-- React stabilizes session restoration, short-lived token refresh, callback
-  handling, protected-route retries, and logout isolation between clients.
+Core verifies RS256 and ML-DSA-65 ID tokens. When Web Crypto reports that
+ML-DSA is unsupported, the bundled verifier checks the signature locally.
+Confirm that the client and its APIs support the larger tokens before
+enabling ML-DSA-65 for that client.
 
 The Node and React Native workspaces pin the new Core version for local release
 checks. Their versions remain `1.0.2-beta.1`; do not publish those workspaces in

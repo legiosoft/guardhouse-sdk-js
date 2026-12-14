@@ -76,7 +76,11 @@ try {
         `${name}: packed name or version does not match its manifest`,
       );
     }
-    if (JSON.stringify(files) !== JSON.stringify(expectedFiles)) {
+    const allowedFiles =
+      name === "@guardhouse/core"
+        ? [...expectedFiles, "THIRD_PARTY_NOTICES.txt"].sort()
+        : expectedFiles;
+    if (JSON.stringify(files) !== JSON.stringify(allowedFiles)) {
       throw new Error(`${name}: unexpected package files: ${files.join(", ")}`);
     }
     if (name !== "@guardhouse/core") {

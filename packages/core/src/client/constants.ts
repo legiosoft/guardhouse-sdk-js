@@ -95,7 +95,7 @@ export const SILENT_AUTH_ERROR_CODES = new Set([
   "account_selection_required",
 ]);
 
-export const DEFAULT_MAX_AUTH_HEADER_BYTES = 4096;
+export const DEFAULT_MAX_AUTH_HEADER_BYTES = 16 * 1024;
 export const DEFAULT_SESSION_STORAGE_KEY_PREFIX = "guardhouse:session:v3";
 export const LEGACY_V2_SESSION_STORAGE_KEY_PREFIX = "guardhouse:session:v2";
 export const LEGACY_DEFAULT_SESSION_STORAGE_KEY = "guardhouse:session:v1";

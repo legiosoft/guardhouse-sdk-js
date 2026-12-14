@@ -42,7 +42,7 @@ const config = {
       },
     ],
   },
-  transformIgnorePatterns: ["node_modules[\\\\/](?!jose[\\\\/])"],
+  transformIgnorePatterns: ["node_modules[\\\\/](?!jose[\\\\/]|@noble[\\\\/])"],
   testTimeout: 10000,
 };
 

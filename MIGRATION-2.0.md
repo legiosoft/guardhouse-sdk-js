@@ -1,7 +1,7 @@
 # Migrating to Guardhouse JavaScript SDK v2 Beta
 
 This guide covers the security-breaking changes in `@guardhouse/core` and
-`@guardhouse/react` `2.0.0-beta.3`. The release deliberately removes APIs that
+`@guardhouse/react` `2.0.0-beta.4`. The release deliberately removes APIs that
 allowed an authorization response or decoded token to be trusted without the
 request and cryptographic context that produced it.
 
@@ -11,18 +11,18 @@ The current Core and React release candidates are:
 
 | Package            | Version        |
 | ------------------ | -------------- |
-| `@guardhouse/core`  | `2.0.0-beta.3` |
-| `@guardhouse/react` | `2.0.0-beta.3` |
+| `@guardhouse/core`  | `2.0.0-beta.4` |
+| `@guardhouse/react` | `2.0.0-beta.4` |
 
-The Node and React Native workspaces also pin Core to `2.0.0-beta.3` for local
+The Node and React Native workspaces also pin Core to `2.0.0-beta.4` for local
 builds and release checks. Their package versions remain `1.0.2-beta.1`; they
 are outside this publication and require new versions before a future publish.
 
 Install prereleases explicitly:
 
 ```bash
-npm install @guardhouse/core@2.0.0-beta.3
-npm install @guardhouse/react@2.0.0-beta.3
+npm install @guardhouse/core@2.0.0-beta.4
+npm install @guardhouse/react@2.0.0-beta.4
 ```
 
 Do not mix React v2 with Core v1. Existing browser sessions and pending login
@@ -537,7 +537,7 @@ route can retry.
 ## Node and React Native Consumers
 
 The Node and React Native package versions remain `1.0.2-beta.1`, but they pin
-Core `2.0.0-beta.3` in the local workspace. Publish them separately with new
+Core `2.0.0-beta.4` in the local workspace. Publish them separately with new
 package versions when releasing their code or dependency changes.
 
 - Node integrations and direct Core consumers must use the explicit client

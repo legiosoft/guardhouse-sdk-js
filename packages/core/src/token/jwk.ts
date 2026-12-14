@@ -31,7 +31,7 @@ function normalizeJwkKeyType(rawKeyType: unknown): ExpectedJwkKeyType | null {
   }
 
   const upper = normalized.toUpperCase();
-  if (upper === "RSA" || upper === "EC" || upper === "OKP") {
+  if (upper === "RSA" || upper === "EC" || upper === "OKP" || upper === "AKP") {
     return upper;
   }
 
@@ -52,6 +52,10 @@ export function isAlgorithmCompatibleWithKeyType(
 
   if (keyType === "OKP") {
     return algorithm === "EdDSA";
+  }
+
+  if (keyType === "AKP") {
+    return algorithm === "ML-DSA-65";
   }
 
   return algorithm.startsWith("HS");
@@ -170,7 +174,7 @@ export function validateJwkMetadataForToken(
 
   const normalizedJwkAlg = typeof jwk.alg === "string" ? jwk.alg.trim() : "";
 
-  if (requireAlgMatch) {
+  if (requireAlgMatch || normalizedJwkKeyType === "AKP") {
     if (!normalizedJwkAlg || normalizedJwkAlg !== normalizedTokenAlgorithm) {
       result.valid = false;
       result.algValid = false;

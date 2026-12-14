@@ -7,6 +7,7 @@ import {
   MAX_JWT_DEPTH,
   MAX_JWT_LENGTH,
   MAX_JWT_SEGMENT_LENGTH,
+  MAX_JWT_SIGNATURE_LENGTH,
 } from "./constants";
 import type { UntrustedDecodedJWT } from "./types";
 
@@ -155,7 +156,7 @@ export function decodeJWT(
   if (
     headerPart.length > MAX_JWT_SEGMENT_LENGTH ||
     payloadPart.length > MAX_JWT_SEGMENT_LENGTH ||
-    signaturePart.length > MAX_JWT_SEGMENT_LENGTH
+    signaturePart.length > MAX_JWT_SIGNATURE_LENGTH
   ) {
     logger.error("Token decode failed: JWT segment too large", {
       headerLength: headerPart.length,

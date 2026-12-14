@@ -47,7 +47,7 @@ export interface UntrustedDecodedJWT {
   readonly payload: JWTPayload;
 }
 
-export type ExpectedJwkKeyType = "RSA" | "EC" | "oct" | "OKP";
+export type ExpectedJwkKeyType = "RSA" | "EC" | "oct" | "OKP" | "AKP";
 
 export interface JwkMetadata {
   kid?: string;
