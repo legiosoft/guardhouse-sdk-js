@@ -15,6 +15,7 @@ npm install @guardhouse/react@2.0.0-beta.4
 ## What You Get
 
 - `GuardhouseProvider` for auth state and callback handling
+- RS256 and ML-DSA-65 ID token verification through `@guardhouse/core`
 - `useAuth()` hook for login, logout, user state, and token access
 - `ProtectedRoute` and `withAuthenticationRequired` route guards
 - Session persistence in `sessionStorage` (not `localStorage`)

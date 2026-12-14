@@ -150,18 +150,6 @@ npm pack --dry-run -w @guardhouse/node
 npm pack --dry-run -w @guardhouse/react-native
 ```
 
-The current baseline package versions are:
-
-- `@guardhouse/core`: `2.0.0-beta.1`
-- `@guardhouse/react`: `2.0.0-beta.1`
-- `@guardhouse/node`: `1.0.2-beta.1`
-- `@guardhouse/react-native`: `1.0.2-beta.1`
-
-Choose a new, unpublished version for every changed package. Do not republish
-these baseline versions. Packages whose code and dependencies have not changed
-do not need a new version. If Core changes, update dependent packages to pin its
-new version and update the lockfile before running the release check again.
-
 ## Current Release: Core and React `2.0.0-beta.4`
 
 This publication includes only `@guardhouse/core` and `@guardhouse/react`.
@@ -188,10 +176,16 @@ npm publish -w @guardhouse/react --tag beta --access public --dry-run
 
 ## Beta Publish
 
-Publish every prerelease with the `beta` tag so npm's `latest` tag remains on the current stable release. Publish in dependency order (`core` first):
+Publish Core first with the `beta` tag to preserve `latest`.
 
 ```bash
 npm publish -w @guardhouse/core --tag beta --access public
+npm view @guardhouse/core@2.0.0-beta.4 version
+```
+
+Once npm returns `2.0.0-beta.4`, publish React.
+
+```bash
 npm publish -w @guardhouse/react --tag beta --access public
 ```
 
@@ -227,11 +221,10 @@ Beta packages are feature-complete but may have:
 
 Report issues at: https://github.com/legiosoft/guardhouse-sdk-js/issues
 
-## Pull-request verification
+## Release Verification
 
-`.github/workflows/release-check.yml` runs `npm run release:check` and builds
-the maintained examples. It has read-only repository permissions and no npm
-publishing credentials.
+Run `SDK release check` on a pull request or manually from GitHub Actions.
+It runs `npm run release:check` and builds the examples. Publishing is manual.
 
 ## Common Errors
 

@@ -164,11 +164,10 @@ be longer. Their contents are sent unchanged through form encoding.
 - `decodeJWT(token)`
   - Returns `UntrustedDecodedJWT`. It does **not** verify signatures or claims.
 - `OidcIdTokenVerifier` / `verifyIdToken(token, options)`
-  - Supports RSA and ML-DSA-65 ID-token signatures through jose/Web Crypto. If native ML-DSA is unavailable, the bundled `@noble/post-quantum` verifier checks the same signature locally. This fallback does not require browser ML-DSA support, change the token algorithm, or skip claims/signature validation. Other SDK browser requirements (including standard Web Crypto for PKCE) still apply.
-  - The software verifier is bundled into both CJS and ESM builds; no CDN or runtime download is used. It adds bundle size and CPU work on runtimes without native ML-DSA. The upstream library has not undergone an independent security audit.
-  - ML-DSA token hash claims use SHAKE256 (64-byte output, left-most half) through `@noble/hashes`.
-  - For a session-preserving RSA/ML-DSA rollout, advertise both algorithms in discovery before switching issuance, allow metadata caches to refresh, and retain both public keys in JWKS. Keep both advertised during rollback until existing ID tokens have expired.
-  - JWT JSON segments remain limited to 4096 characters; signatures allow 8192 and the whole JWT allows 16384. Explicit HTTP header limits still override the default.
+  - Verify ID tokens signed with RS256 or ML-DSA-65. If Web Crypto reports
+    that ML-DSA is unsupported, Core verifies the signature locally using
+    the bundled `@noble/post-quantum` library. Its maintainers report that
+    this version has not been independently audited.
   - Produce opaque `VerifiedIdToken` values after discovery/JWKS signature and
     purpose-specific claim validation.
   - Require `purpose: "authorization_code"`, `"refresh"`, or `"session"`.
@@ -186,6 +185,8 @@ be longer. Their contents are sent unchanged through form encoding.
 
 - HTTPS required for authority and absolute endpoints (localhost exceptions for local development paths where applicable)
 - HTTP redirects are rejected in client requests (`fetch` uses `redirect: "error"`)
+- JWTs are limited to 16384 characters, with up to 4096 each for the encoded
+  header and payload and 8192 for the signature.
 - Authorization and DPoP headers are size-limited (`maxAuthorizationHeaderBytes`, default `16384`)
 - Transaction-bound callback validation and URL sanitization block unsolicited responses, parameter confusion, and sensitive data leakage
 - Host-only cookie helper blocks `Domain` attribute usage

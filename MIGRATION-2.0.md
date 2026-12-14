@@ -25,9 +25,16 @@ npm install @guardhouse/core@2.0.0-beta.4
 npm install @guardhouse/react@2.0.0-beta.4
 ```
 
-Do not mix React v2 with Core v1. Existing browser sessions and pending login
-records are not compatible with the new schemas; the SDK discards them and the
-user must authenticate again.
+Use `@guardhouse/react` v2 with `@guardhouse/core` v2. Users upgrading from v1 must sign in again
+because v2 discards incompatible sessions and pending login records.
+
+## ID Token Signatures
+
+Core and React 2.0.0-beta.4 support ML-DSA-65 alongside RS256. Before switching
+a client, verify that its APIs accept the new access tokens and that request
+headers fit through your proxies. During migration and rollback, keep both
+algorithms in discovery and both sets of public keys in JWKS while previously
+issued tokens are still valid.
 
 ## Exact Logout Redirect URIs
 
